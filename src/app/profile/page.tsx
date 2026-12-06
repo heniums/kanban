@@ -3,6 +3,11 @@ import { getUserById } from "@/lib/data/auth";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { notFound } from "next/navigation";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export default async function ProfilePage() {
   const { userId } = await verifySession();
   const user = await getUserById(userId);

@@ -7,6 +7,11 @@ import { TrashBoardList } from "@/components/boards/trash-board-list";
 import { TrashSearchInput } from "@/components/boards/trash-search-input";
 import { TrashPagination } from "@/components/boards/trash-pagination";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 const PAGE_SIZE = 10;
 
 interface TrashPageProps {

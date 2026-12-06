@@ -2,13 +2,23 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const USER_1 = "00000000-0000-0000-0000-000000000001";
 
-const { mockVerifySession, mockUpdateUserAvatar, mockGetUserById, mockDeleteCloudinaryAsset } =
-  vi.hoisted(() => ({
-    mockVerifySession: vi.fn(),
-    mockUpdateUserAvatar: vi.fn(),
-    mockGetUserById: vi.fn(),
-    mockDeleteCloudinaryAsset: vi.fn(),
-  }));
+const {
+  mockVerifySession,
+  mockUpdateUserAvatar,
+  mockGetUserById,
+  mockDeleteCloudinaryAsset,
+  mockRevalidatePath,
+  mockRevalidateTag,
+  mockGetBoardIdsByAssignedUser,
+} = vi.hoisted(() => ({
+  mockVerifySession: vi.fn(),
+  mockUpdateUserAvatar: vi.fn(),
+  mockGetUserById: vi.fn(),
+  mockDeleteCloudinaryAsset: vi.fn(),
+  mockRevalidatePath: vi.fn(),
+  mockRevalidateTag: vi.fn(),
+  mockGetBoardIdsByAssignedUser: vi.fn().mockResolvedValue([]),
+}));
 
 vi.mock("@/lib/dal", () => ({
   verifySession: mockVerifySession,
@@ -21,6 +31,17 @@ vi.mock("@/lib/data/auth", () => ({
 
 vi.mock("@/lib/cloudinary", () => ({
   deleteCloudinaryAsset: mockDeleteCloudinaryAsset,
+}));
+
+vi.mock("next/cache", () => ({
+  revalidatePath: mockRevalidatePath,
+  revalidateTag: mockRevalidateTag,
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
+
+vi.mock("@/lib/data/cards", () => ({
+  getBoardIdsByAssignedUser: mockGetBoardIdsByAssignedUser,
 }));
 
 import { updateUserAvatarAction, deleteUserAvatarAction } from "../avatar";

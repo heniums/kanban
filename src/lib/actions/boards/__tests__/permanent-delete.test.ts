@@ -36,6 +36,7 @@ vi.mock("@/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 import { permanentDeleteBoardAction } from "../permanent-delete";

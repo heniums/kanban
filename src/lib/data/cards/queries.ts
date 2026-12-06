@@ -12,6 +12,16 @@ import { attachments } from "@/lib/db/schema/attachments";
 import { cardAttachments } from "@/lib/db/schema/card-attachments";
 import type { CardSummary } from "@/components/cards/card-item";
 
+export async function getBoardIdsByAssignedUser(userId: string): Promise<string[]> {
+  const db = createDbClient();
+  const rows = await db
+    .selectDistinct({ boardId: cards.boardId })
+    .from(cardAssignees)
+    .innerJoin(cards, eq(cards.id, cardAssignees.cardId))
+    .where(eq(cardAssignees.userId, userId));
+  return rows.map((r) => r.boardId);
+}
+
 export async function getCardById(cardId: string): Promise<Card | null> {
   const db = createDbClient();
   const [card] = await db

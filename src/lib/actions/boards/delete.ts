@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 
 import { verifySession } from "@/lib/dal";
 import { softDeleteBoard } from "@/lib/data/boards";
@@ -22,7 +23,7 @@ export async function deleteBoardAction(id: string) {
   }
 
   revalidatePath("/boards");
-  revalidatePath(`/boards/${id}`);
+  invalidateBoard(id);
 
   return { success: true };
 }

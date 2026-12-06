@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { deleteList } from "@/lib/data/lists";
 import { assertListPermission } from "@/lib/actions/guards";
@@ -40,6 +40,6 @@ export async function deleteListAction(input: { listId: string }): Promise<Delet
     return { error: "List not found" };
   }
 
-  revalidatePath(`/boards/${deleted.boardId}`);
+  invalidateBoard(deleted.boardId);
   return { success: true };
 }

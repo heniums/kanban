@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { reorderLists } from "@/lib/data/lists";
 import { reorderListsSchema } from "@/lib/schemas/list";
@@ -39,7 +39,7 @@ export async function reorderListsAction(input: {
 
   try {
     const lists = await reorderLists(parsed.data.boardId, parsed.data.orderedListIds);
-    revalidatePath(`/boards/${parsed.data.boardId}`);
+    invalidateBoard(parsed.data.boardId);
     emitToBoard(parsed.data.boardId, REALTIME_EVENTS.LIST_REORDERED, {
       boardId: parsed.data.boardId,
       orderedListIds: parsed.data.orderedListIds,

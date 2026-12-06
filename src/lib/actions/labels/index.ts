@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { createLabel, updateLabel, deleteLabel } from "@/lib/data/labels";
 import { createLabelSchema, updateLabelSchema, deleteLabelSchema } from "@/lib/schemas/label";
@@ -31,7 +31,7 @@ export async function createLabelAction(input: unknown): Promise<Result<Label>> 
 
   try {
     const label = await createLabel(parsed.data);
-    revalidatePath(`/boards/${label.boardId}`);
+    invalidateBoard(label.boardId);
     return { data: label };
   } catch (err) {
     return { errors: [{ field: "", message: err instanceof Error ? err.message : "Failed" }] };
@@ -55,7 +55,7 @@ export async function updateLabelAction(input: unknown): Promise<Result<Label>> 
   try {
     const { labelId, ...data } = parsed.data;
     const label = await updateLabel(labelId, data);
-    revalidatePath(`/boards/${label.boardId}`);
+    invalidateBoard(label.boardId);
     emitToBoard(label.boardId, REALTIME_EVENTS.LABEL_UPDATED, {
       boardId: label.boardId,
       label: { id: label.id, name: label.name, color: label.color },
@@ -84,7 +84,7 @@ export async function deleteLabelAction(
 
   try {
     const label = await deleteLabel(parsed.data.labelId);
-    revalidatePath(`/boards/${label.boardId}`);
+    invalidateBoard(label.boardId);
     emitToBoard(label.boardId, REALTIME_EVENTS.LABEL_DELETED, {
       boardId: label.boardId,
       labelId: label.id,

@@ -1,9 +1,18 @@
 "use server";
 
 import { verifySession } from "@/lib/dal";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { updateUserAvatar, getUserById } from "@/lib/data/auth";
+import { getBoardIdsByAssignedUser } from "@/lib/data/cards";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 import { z } from "zod";
+
+async function invalidateAssigneeBoards(userId: string) {
+  // Cached board snapshots embed this user's avatar in assignee chips.
+  for (const boardId of await getBoardIdsByAssignedUser(userId)) {
+    invalidateBoard(boardId);
+  }
+}
 
 const updateAvatarSchema = z.object({
   avatarUrl: z.string().url(),
@@ -33,6 +42,7 @@ export async function updateUserAvatarAction(input: unknown) {
     parsed.data.avatarUrl,
     parsed.data.avatarPublicId,
   );
+  await invalidateAssigneeBoards(currentUserId);
 
   return { user };
 }
@@ -51,6 +61,7 @@ export async function deleteUserAvatarAction() {
   }
 
   const user = await updateUserAvatar(currentUserId, null, null);
+  await invalidateAssigneeBoards(currentUserId);
 
   return { user };
 }

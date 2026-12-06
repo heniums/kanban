@@ -41,6 +41,7 @@ vi.mock("@/lib/permissions", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 import { searchUsersAction } from "../search";

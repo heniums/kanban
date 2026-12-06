@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { createList } from "@/lib/data/lists";
 import { createListSchema } from "@/lib/schemas/list";
@@ -39,7 +39,7 @@ export async function createListAction(input: {
 
   try {
     const list = await createList(parsed.data);
-    revalidatePath(`/boards/${input.boardId}`);
+    invalidateBoard(input.boardId);
     return { list };
   } catch {
     return { errors: [{ field: "", message: "Failed to create list" }] };

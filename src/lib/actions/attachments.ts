@@ -16,6 +16,7 @@ import {
   listCardAttachmentsSchema,
 } from "@/lib/schemas/attachment";
 import { emitToBoard } from "@/lib/realtime/events";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { REALTIME_EVENTS } from "@/lib/realtime/types";
 
 export async function createAttachmentAction(input: unknown) {
@@ -53,6 +54,8 @@ export async function createAttachmentAction(input: unknown) {
 
   await attachImageToCard(parsed.data.cardId, attachment.id, currentCount);
 
+  invalidateBoard(parsed.data.boardId);
+
   emitToBoard(parsed.data.boardId, REALTIME_EVENTS.ATTACHMENT_CREATED, {
     boardId: parsed.data.boardId,
     cardId: parsed.data.cardId,
@@ -89,6 +92,11 @@ export async function deleteAttachmentAction(input: unknown) {
   if (!attachment) {
     return { error: "Attachment not found" };
   }
+
+  // Invalidate before Cloudinary teardown: the DB row (the snapshot's source
+  // of truth) is already gone, and a Cloudinary failure must not leave the
+  // deleted preview cached.
+  invalidateBoard(parsed.data.boardId);
 
   await deleteCloudinaryAsset(attachment.publicId);
 

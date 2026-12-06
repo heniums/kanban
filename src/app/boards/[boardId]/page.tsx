@@ -5,19 +5,16 @@ import { BoardHero } from "@/components/boards/board-hero";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { BoardCards } from "@/components/cards/board-cards";
 import { getBoardById } from "@/lib/data/boards";
-import { getListsByBoardId } from "@/lib/data/lists";
-import {
-  getCardsByBoardId,
-  getCardLabelsByBoardId,
-  getCardAssigneesByBoardId,
-  getCardAttachmentPreviewsByBoardId,
-} from "@/lib/data/cards";
+import { getBoardSnapshot } from "@/lib/cache/board-cache";
 
-import { getChecklistProgressByBoardId } from "@/lib/data/checklists";
-import { getCommentCountsByBoardId } from "@/lib/data/comments";
 import { verifySession } from "@/lib/dal";
 import { getBoardCapabilities } from "@/lib/capabilities";
 import type { CardSummary } from "@/components/cards/card-item";
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 interface BoardPageProps {
   params: Promise<{ boardId: string }>;
@@ -33,25 +30,16 @@ export default async function BoardPage({ params }: BoardPageProps) {
     notFound();
   }
 
-  const [
-    capabilities,
+  const {
     lists,
-    allCards,
+    cards: allCards,
     cardLabelsMap,
     cardAssigneesMap,
     checklistProgressMap,
     commentCountsMap,
     attachmentPreviewMap,
-  ] = await Promise.all([
-    getBoardCapabilities(userId, boardId),
-    getListsByBoardId(boardId),
-    getCardsByBoardId(boardId),
-    getCardLabelsByBoardId(boardId),
-    getCardAssigneesByBoardId(boardId),
-    getChecklistProgressByBoardId(boardId),
-    getCommentCountsByBoardId(boardId),
-    getCardAttachmentPreviewsByBoardId(boardId),
-  ]);
+  } = await getBoardSnapshot(boardId);
+  const capabilities = await getBoardCapabilities(userId, boardId);
 
   const cardsByList: Record<string, CardSummary[]> = {};
   for (const list of lists) {

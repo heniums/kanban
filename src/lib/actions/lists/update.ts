@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { renameList } from "@/lib/data/lists";
 import { renameListSchema } from "@/lib/schemas/list";
@@ -42,6 +42,6 @@ export async function renameListAction(input: {
     return { errors: [{ field: "", message: "List not found" }] };
   }
 
-  revalidatePath(`/boards/${list.boardId}`);
+  invalidateBoard(list.boardId);
   return { list };
 }

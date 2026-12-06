@@ -1,7 +1,9 @@
 "use server";
 
 import { verifySession } from "@/lib/dal";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { updateUserProfile, updateUserPassword } from "@/lib/data/auth";
+import { getBoardIdsByAssignedUser } from "@/lib/data/cards";
 import { z } from "zod";
 
 const updateProfileSchema = z.object({
@@ -19,6 +21,11 @@ export async function updateProfileAction(input: unknown) {
   const user = await updateUserProfile(userId, parsed.data);
   if (!user) {
     return { error: "Failed to update profile" };
+  }
+
+  // Cached board snapshots embed this user's name in assignee chips.
+  for (const boardId of await getBoardIdsByAssignedUser(userId)) {
+    invalidateBoard(boardId);
   }
 
   return { user };

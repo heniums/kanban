@@ -2,6 +2,7 @@
 
 import { updateBoardSchema } from "@/lib/schemas/board";
 import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 
 import { verifySession } from "@/lib/dal";
 import { updateBoard } from "@/lib/data/boards";
@@ -45,7 +46,7 @@ export async function updateBoardAction(id: string, formData: FormData): Promise
     return { errors: [{ field: "", message: "Board not found" }] };
   }
 
-  revalidatePath(`/boards/${id}`);
+  invalidateBoard(id);
   revalidatePath("/boards");
 
   return { board: updated };

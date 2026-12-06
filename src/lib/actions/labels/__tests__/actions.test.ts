@@ -23,6 +23,7 @@ vi.mock("@/lib/actions/guards", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 const { mockEmitToBoard } = vi.hoisted(() => ({

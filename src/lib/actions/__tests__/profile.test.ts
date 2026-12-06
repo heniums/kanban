@@ -7,9 +7,20 @@ vi.mock("@/lib/dal", () => ({
   verifySession: vi.fn(),
 }));
 
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
+
 vi.mock("@/lib/data/auth", () => ({
   updateUserProfile: vi.fn(),
   updateUserPassword: vi.fn(),
+}));
+
+vi.mock("@/lib/data/cards", () => ({
+  getBoardIdsByAssignedUser: vi.fn().mockResolvedValue([]),
 }));
 
 describe("profile actions", () => {

@@ -15,6 +15,7 @@ const {
   mockGetCommentCountsByBoardId,
   mockGetCardAttachmentPreviewsByBoardId,
   mockGetBoardCapabilities,
+  mockGetBoardSnapshot,
 } = vi.hoisted(() => ({
   mockVerifySession: vi.fn(),
   mockGetBoardById: vi.fn(),
@@ -27,6 +28,7 @@ const {
   mockGetCommentCountsByBoardId: vi.fn(),
   mockGetCardAttachmentPreviewsByBoardId: vi.fn(),
   mockGetBoardCapabilities: vi.fn(),
+  mockGetBoardSnapshot: vi.fn(),
 }));
 
 vi.mock("@/lib/dal", () => ({
@@ -71,6 +73,12 @@ vi.mock("@/lib/data/comments", () => ({
 
 vi.mock("@/lib/capabilities", () => ({
   getBoardCapabilities: mockGetBoardCapabilities,
+}));
+
+vi.mock("@/lib/cache/board-cache", () => ({
+  boardTag: vi.fn((boardId: string) => `board:${boardId}`),
+  invalidateBoard: vi.fn(),
+  getBoardSnapshot: mockGetBoardSnapshot,
 }));
 
 vi.mock("@/lib/actions/boards", () => ({
@@ -118,6 +126,15 @@ describe("BoardPage text color", () => {
     mockGetCommentCountsByBoardId.mockResolvedValue({});
     mockGetCardAttachmentPreviewsByBoardId.mockResolvedValue({});
     mockGetLabelsByBoardId.mockResolvedValue([]);
+    mockGetBoardSnapshot.mockImplementation(async (boardId: string) => ({
+      lists: await mockGetListsByBoardId(boardId),
+      cards: await mockGetCardsByBoardId(boardId),
+      cardLabelsMap: await mockGetCardLabelsByBoardId(boardId),
+      cardAssigneesMap: await mockGetCardAssigneesByBoardId(boardId),
+      checklistProgressMap: await mockGetChecklistProgressByBoardId(boardId),
+      commentCountsMap: await mockGetCommentCountsByBoardId(boardId),
+      attachmentPreviewMap: await mockGetCardAttachmentPreviewsByBoardId(boardId),
+    }));
   });
 
   it("uses white text on dark backgrounds", async () => {
@@ -175,6 +192,15 @@ describe("BoardPage hero section", () => {
     mockGetCommentCountsByBoardId.mockResolvedValue({});
     mockGetCardAttachmentPreviewsByBoardId.mockResolvedValue({});
     mockGetLabelsByBoardId.mockResolvedValue([]);
+    mockGetBoardSnapshot.mockImplementation(async (boardId: string) => ({
+      lists: await mockGetListsByBoardId(boardId),
+      cards: await mockGetCardsByBoardId(boardId),
+      cardLabelsMap: await mockGetCardLabelsByBoardId(boardId),
+      cardAssigneesMap: await mockGetCardAssigneesByBoardId(boardId),
+      checklistProgressMap: await mockGetChecklistProgressByBoardId(boardId),
+      commentCountsMap: await mockGetCommentCountsByBoardId(boardId),
+      attachmentPreviewMap: await mockGetCardAttachmentPreviewsByBoardId(boardId),
+    }));
   });
 
   it("renders a hero region with an aria-label derived from the board title", async () => {

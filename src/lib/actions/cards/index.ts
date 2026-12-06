@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import {
   createCard,
@@ -49,7 +49,7 @@ export async function createCardAction(input: unknown): Promise<Result<Card>> {
       return { errors: [{ field: "", message: "Forbidden" }] };
     }
     const card = await createCard(parsed.data);
-    revalidatePath(`/boards/${card.boardId}`);
+    invalidateBoard(card.boardId);
     emitToBoard(card.boardId, REALTIME_EVENTS.CARD_CREATED, { card });
     return { data: card };
   } catch (err) {
@@ -84,7 +84,7 @@ export async function updateCardAction(input: unknown): Promise<Result<CardSumma
       ...(labelRows !== undefined ? { labels: labelRows } : {}),
       ...(assigneeRows !== undefined ? { assignees: assigneeRows } : {}),
     };
-    revalidatePath(`/boards/${card.boardId}`);
+    invalidateBoard(card.boardId);
     emitToBoard(card.boardId, REALTIME_EVENTS.CARD_UPDATED, { card: cardSummary });
     return { data: cardSummary };
   } catch (err) {
@@ -111,7 +111,7 @@ export async function deleteCardAction(input: unknown): Promise<Result<{ boardId
     if (!deleted) {
       return { errors: [{ field: "", message: "Card not found" }] };
     }
-    revalidatePath(`/boards/${deleted.boardId}`);
+    invalidateBoard(deleted.boardId);
     emitToBoard(deleted.boardId, REALTIME_EVENTS.CARD_DELETED, {
       cardId: deleted.id,
       listId: deleted.listId,
@@ -146,7 +146,7 @@ export async function moveCardAction(input: unknown): Promise<Result<Card>> {
     if (!card) {
       return { errors: [{ field: "", message: "Card not found" }] };
     }
-    revalidatePath(`/boards/${card.boardId}`);
+    invalidateBoard(card.boardId);
     emitToBoard(card.boardId, REALTIME_EVENTS.CARD_MOVED, {
       cardId: card.id,
       sourceListId: card.listId,
@@ -177,7 +177,7 @@ export async function reorderCardsAction(input: unknown): Promise<Result<Card[]>
     }
     const cards = await reorderCards(parsed.data.listId, parsed.data.orderedCardIds);
     const sample = await getCardById(parsed.data.orderedCardIds[0]);
-    if (sample) revalidatePath(`/boards/${sample.boardId}`);
+    if (sample) invalidateBoard(sample.boardId);
     return { data: cards };
   } catch (err) {
     return { errors: [{ field: "", message: err instanceof Error ? err.message : "Failed" }] };
@@ -203,7 +203,7 @@ export async function copyCardAction(input: unknown): Promise<Result<Card>> {
     if (!card) {
       return { errors: [{ field: "", message: "Card not found" }] };
     }
-    revalidatePath(`/boards/${card.boardId}`);
+    invalidateBoard(card.boardId);
     emitToBoard(card.boardId, REALTIME_EVENTS.CARD_CREATED, { card });
     return { data: card };
   } catch (err) {

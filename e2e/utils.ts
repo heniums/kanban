@@ -17,7 +17,18 @@ export async function registerUser(page: Page, user: TestUser) {
   await page.getByLabel(/email/i).fill(user.email);
   await page.getByLabel(/password/i).fill(user.password);
   await page.getByRole("button", { name: /create account/i }).click();
-  await page.waitForURL("/", { timeout: 30_000 });
+  try {
+    await page.waitForURL("/", { timeout: 10_000 });
+  } catch {
+    // beforeEach re-registers the same module-scoped user for every test in a
+    // suite; on the unique-email rejection, sign in with the existing account.
+    // Keep the fallback inside the default 30s test timeout.
+    await page.goto("/login");
+    await page.getByLabel(/email/i).fill(user.email);
+    await page.getByLabel(/password/i).fill(user.password);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.waitForURL("/", { timeout: 15_000 });
+  }
 }
 
 export async function createBoard(page: Page, title: string): Promise<string> {

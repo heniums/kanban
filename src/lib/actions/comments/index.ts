@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import { createComment, updateComment, deleteComment } from "@/lib/data/comments";
 import {
@@ -35,7 +35,7 @@ export async function createCommentAction(input: unknown): Promise<Result<Commen
 
   try {
     const comment = await createComment(parsed.data, { userId });
-    revalidatePath(`/boards/${comment.boardId}`);
+    invalidateBoard(comment.boardId);
     emitToBoard(comment.boardId, REALTIME_EVENTS.COMMENT_CREATED, {
       cardId: comment.cardId,
       boardId: comment.boardId,
@@ -63,7 +63,7 @@ export async function updateCommentAction(input: unknown): Promise<Result<Commen
   try {
     const comment = await updateComment(parsed.data.commentId, { content: parsed.data.content });
     if (!comment) return { errors: [{ field: "", message: "Comment not found" }] };
-    revalidatePath(`/boards/${comment.boardId}`);
+    invalidateBoard(comment.boardId);
     emitToBoard(comment.boardId, REALTIME_EVENTS.COMMENT_UPDATED, {
       cardId: comment.cardId,
       boardId: comment.boardId,
@@ -91,7 +91,7 @@ export async function deleteCommentAction(input: unknown): Promise<Result<{ card
   try {
     const deleted = await deleteComment(parsed.data.commentId);
     if (!deleted) return { errors: [{ field: "", message: "Comment not found" }] };
-    revalidatePath(`/boards/${deleted.boardId}`);
+    invalidateBoard(deleted.boardId);
     emitToBoard(deleted.boardId, REALTIME_EVENTS.COMMENT_DELETED, {
       cardId: deleted.cardId,
       boardId: deleted.boardId,

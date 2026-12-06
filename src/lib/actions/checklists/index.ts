@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidateBoard } from "@/lib/cache/board-cache";
 import { verifySession } from "@/lib/dal";
 import {
   createChecklist,
@@ -48,7 +48,7 @@ export async function createChecklistAction(
 
   try {
     const cl = await createChecklist(parsed.data);
-    revalidatePath(`/boards/${cl.boardId}`);
+    invalidateBoard(cl.boardId);
     emitToBoard(cl.boardId, REALTIME_EVENTS.CHECKLIST_UPDATED, {
       cardId: cl.cardId,
       boardId: cl.boardId,
@@ -76,7 +76,7 @@ export async function deleteChecklistAction(input: unknown): Promise<Result<{ ca
   try {
     const cl = await deleteChecklist(parsed.data.checklistId);
     if (!cl) return { errors: [{ field: "", message: "Checklist not found" }] };
-    revalidatePath(`/boards/${cl.boardId}`);
+    invalidateBoard(cl.boardId);
     emitToBoard(cl.boardId, REALTIME_EVENTS.CHECKLIST_UPDATED, {
       cardId: cl.cardId,
       boardId: cl.boardId,
@@ -105,7 +105,7 @@ export async function createChecklistItemAction(
 
   try {
     const item = await createChecklistItem(parsed.data);
-    revalidatePath(`/boards/${item.boardId}`);
+    invalidateBoard(item.boardId);
     emitToBoard(item.boardId, REALTIME_EVENTS.CHECKLIST_UPDATED, {
       cardId: item.cardId,
       boardId: item.boardId,
@@ -134,7 +134,7 @@ export async function updateChecklistItemAction(input: unknown): Promise<Result<
   try {
     const item = await updateChecklistItem(itemId, patch);
     if (!item) return { errors: [{ field: "", message: "Item not found" }] };
-    revalidatePath(`/boards/${item.boardId}`);
+    invalidateBoard(item.boardId);
     emitToBoard(item.boardId, REALTIME_EVENTS.CHECKLIST_UPDATED, {
       cardId: item.cardId,
       boardId: item.boardId,
@@ -162,7 +162,7 @@ export async function deleteChecklistItemAction(input: unknown): Promise<Result<
   try {
     const item = await deleteChecklistItem(parsed.data.itemId);
     if (!item) return { errors: [{ field: "", message: "Item not found" }] };
-    revalidatePath(`/boards/${item.boardId}`);
+    invalidateBoard(item.boardId);
     emitToBoard(item.boardId, REALTIME_EVENTS.CHECKLIST_UPDATED, {
       cardId: item.cardId,
       boardId: item.boardId,
